@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>PIR Foto ke Excel</title>
+<meta name="theme-color" content="#14161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="exceljs.min.js"></script>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14212e;--mute:#5b6b7a;--line:#cdd6df;--brand:#0d4a82;--on-brand:#fff;--ok:#1f7a4d;--tile:#e3e9ef;--bar:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18232f;--ink:#e8eef4;--mute:#9bacbc;--line:#2c3b4a;--brand:#5aa2e8;--on-brand:#06121f;--ok:#4fc08a;--tile:#223140;--bar:#18232f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#18232f;--ink:#e8eef4;--mute:#9bacbc;--line:#2c3b4a;--brand:#5aa2e8;--on-brand:#06121f;--ok:#4fc08a;--tile:#223140;--bar:#18232f;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);border-bottom:1px solid var(--line);padding:10px 14px 0}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{margin:0;font:700 20px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}
+.cnt{color:var(--mute);font-size:13px}
+.bar{height:4px;background:var(--tile);margin:10px -14px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+button{font:600 15px Barlow,sans-serif;border:0;border-radius:8px;padding:10px 14px;background:var(--brand);color:var(--on-brand);cursor:pointer}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font:700 17px "Barlow Semi Condensed",Barlow,sans-serif}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.f .w{grid-column:1/-1}
+input[type=text],select{width:100%;margin-top:3px;font:16px Barlow,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:4px 0 12px}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:7px 12px;font-size:14px}
+.tabs button.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}.f{grid-template-columns:repeat(4,1fr)}.f .w{grid-column:auto}}
+.item.done.hide{display:none}
+h3{margin:18px 0 8px;font:700 17px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--brand)}
+.tile{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:var(--tile);border:1.5px dashed var(--line);border-radius:8px;overflow:hidden;cursor:pointer;color:var(--mute);font-size:13px;flex-direction:column;gap:4px}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.done .tile{border:2px solid var(--ok)}
+.x{position:absolute;top:5px;right:5px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;z-index:2}
+.cap{font-size:13px;margin-top:5px;line-height:1.25}
+.ch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 6px}
+.cb{background:var(--brand);color:var(--on-brand);padding:7px 10px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer}
+.pl{width:44px;height:44px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;font-weight:400}
+#sh{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#sh[hidden]{display:none}
+.sb{background:var(--card);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.sb b{font:700 16px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink);text-align:center}
+.sb button{padding:14px;font-size:16px}
+#cm{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+#cm[hidden]{display:none}
+#cv{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.cr{display:flex;gap:10px;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#000}
+.cr button{flex:1;max-width:200px;padding:14px;font-size:16px}
+.nt{width:100%;margin-top:5px;font:14px Barlow,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.cap b{font-family:"Barlow Semi Condensed",Barlow,sans-serif;color:var(--brand)}
+.note{margin-top:4px}
+.note input{padding:6px 8px;font-size:14px}
+#msg{min-height:20px;font-size:14px;color:var(--mute);padding:6px 0 0}
+#rep{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+#rep[hidden]{display:none}
+.rh,.rf{position:sticky;background:var(--bar);padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:2}
+.rh{top:0;padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.rf{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:auto}
+#rb{padding:14px;max-width:980px;width:100%;margin:0 auto}
+.gh{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.pk{cursor:pointer}
+.pk.on .tile{border:3px solid var(--brand)}
+.pk.on .tile::after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;font-weight:700}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.rc h4{margin:0 0 8px;font:700 16px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--brand)}
+.rc .th{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.rc label{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.rc textarea,.rc input{width:100%;margin-top:3px;font:16px Barlow,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.rc textarea{min-height:64px;resize:vertical}
+.dr{justify-content:flex-start;margin-top:12px}
+html:root:root{--bg:#14161a;--card:#23272e;--ink:#f2f3f5;--mute:#a3abb7;--line:#3a404a;--brand:#f5b800;--on-brand:#1a1400;--ok:#5ed38a;--tile:#1b1e23;--bar:#1c1f25;color-scheme:dark}
+body{background:radial-gradient(1100px 520px at 50% -8%,#2d323b,#14161a 70%) fixed}
+header{background:linear-gradient(180deg,#2c3038,#1c1f25);border-bottom:2px solid var(--brand);box-shadow:0 6px 16px rgba(0,0,0,.55)}
+h1{text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.bar{background:#0e1013;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.bar i{background:linear-gradient(90deg,#f5b800,#ffd84d)}
+.card,.rc{background:linear-gradient(180deg,#2b2f38,#22262d);border:1px solid #3d444f;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #0b0c0f,0 12px 26px rgba(0,0,0,.5)}
+.tile{background:linear-gradient(180deg,#14171b,#1f2328);border:1.5px dashed #4d5560;box-shadow:inset 0 4px 12px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.07)}
+.done .tile{border:2px solid var(--ok);box-shadow:inset 0 4px 12px rgba(0,0,0,.5),0 0 0 3px rgba(94,211,138,.18)}
+.pk.on .tile{border:3px solid var(--brand);box-shadow:0 0 0 3px rgba(245,184,0,.25)}
+.pl{background:linear-gradient(180deg,#ffd84d,#f2b100);color:#1a1400;font-weight:700;box-shadow:0 4px 0 #a87a00,0 9px 14px rgba(0,0,0,.55)}
+button{box-shadow:0 4px 0 rgba(0,0,0,.55),0 8px 14px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
+#dl,#sd,#rr,#rn,#ck,#sc,#sg,.tabs button.on{background:linear-gradient(180deg,#ffd84d,#f2b100);color:#1a1400;border:0;box-shadow:0 4px 0 #a87a00,0 8px 14px rgba(0,0,0,.4)}
+:is(#dl,#sd,#rr,#rn,#ck,#sc,#sg,.tabs button.on):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #a87a00}
+.gh,.tabs button:not(.on){background:linear-gradient(180deg,#3a404a,#2b2f38);color:var(--ink);border:1px solid #4a525d}
+.x{box-shadow:0 2px 6px rgba(0,0,0,.6)}
+input[type=text],select,.rc textarea,.nt{background:#15181c;border:1px solid #3d444f;box-shadow:inset 0 3px 8px rgba(0,0,0,.55);color:var(--ink)}
+.sb{background:linear-gradient(180deg,#2b2f38,#22262d);border-top:2px solid var(--brand);box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+.ph{position:absolute;inset:0;display:grid;gap:2px;background:#000}
+.ph.p1{grid-template-columns:1fr}
+.ph.p2{grid-template-columns:1fr 1fr}
+.ph.p3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.ph.p3 .pw:nth-child(3){grid-column:1/-1}
+.pw{position:relative;overflow:hidden}
+.pw .x{width:26px;height:26px;font-size:16px;top:3px;right:3px}
+.cn{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:2px 8px;border-radius:10px;z-index:2}
+.pl2{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#ffd84d,#f2b100);color:#1a1400;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 3px 0 #a87a00}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><h1>PIR Foto ke Excel</h1><div class="cnt" id="cnt">0 foto</div></div>
+    <button id="dl">Download Excel</button>
+  </div>
+  <div class="bar"><i id="pg"></i></div>
+</header>
+<main>
+  <div class="card">
+    <div class="row"><h2>Data unit</h2><button type="button" id="rr">Req Repair</button></div>
+    <div class="f">
+      <label class="w">Jenis service<select id="svc"></select></label>
+      <label>Model<input type="text" id="model" placeholder="SK200-10"></label>
+      <label>Serial number<input type="text" id="serial"></label>
+      <label>Customer<input type="text" id="cust"></label>
+      <label>Hour meter<input type="text" id="hm" inputmode="numeric" placeholder="HM"></label>
+    </div>
+    <div class="row dr"><button type="button" id="sd">Simpan draf</button><button type="button" id="nw" class="gh">Mulai baru</button></div>
+    <div id="msg" role="status" aria-live="polite">Draf tersimpan otomatis di HP ini, jadi aman kalau aplikasi ditutup.</div>
+  </div>
+  <div class="tabs"><button id="t1" class="on">Semua foto</button><button id="t2">Belum difoto</button></div>
+  <div id="out"></div>
+</main>
+<script>
+const R={g3:['Oli gear 90 kanan (isi)','Oli gear 90 kiri (isi)','Oli swing (isi)'],g2:['Oli gear 90 kanan (isi)','Oli gear 90 kiri (isi)'],fs:['Filter solar before','Filter solar after','Main fuel filter','Final filter'],eo:['Engine oil saat isi','Filter oli engine before','Filter oli engine after'],hf:['Hydraulic filter before','Hydraulic filter after'],ac:['A/C filter before','A/C filter after'],ai:['Air cleaner in','Air cleaner out'],br:['Breather element before','Breather element after'],ho:['Ganti oli hidrolik'],rw:['Ganti air radiator before','Ganti air radiator after'],vb:['V-belt before','V-belt after'],il:['Inline filter before','Inline filter after'],ss:['Strainer suction before','Strainer suction after'],gr:['Greasing 1','Greasing 2','Greasing 3','Greasing 4','Greasing 5','Greasing 6'],sf:['Strainer fuel condition 1','Strainer fuel condition 2','Strainer fuel condition 3']};
+const COM=[['Tampak kiri','Tampak kanan','Tampak depan','Tampak belakang'],['Main pump','Engine','Valve','Swing'],['Swivel joint','Radiator + reservoir tank','Baterai'],['Stopper hydraulic','Cover hydraulic tank'],['Tangki hydraulic dalam 1','Tangki hydraulic dalam 2','Tangki hydraulic dalam 3','Tangki hydraulic dalam 4'],['Breather','Kondisi hydraulic filter'],['Ring slewing kanan','Ring slewing kiri','Ring slewing depan','Ring slewing belakang'],['Seal ring slewing kanan','Seal ring slewing kiri','Seal ring slewing depan','Seal ring slewing belakang'],['Seal dust bucket','Seal dust boom kanan','Seal dust boom kiri','Seal dust arm'],['Undercarriage kanan (keseluruhan)','Undercarriage kiri (keseluruhan)','Upper roller kanan','Upper roller kiri'],['Lower roller kanan','Lower roller kiri','Front idler kanan','Front idler kiri'],['Sprocket kanan','Sprocket kiri','Seal floating kanan','Seal floating kiri'],['Kondisi track link kanan','Kondisi track link kiri'],['ECU','Mechatro','Fuse box'],['Monitor service diagnosis 1','Monitor service diagnosis 2','Monitor service diagnosis 6','Monitor service diagnosis 37'],['Trouble history','Level hydraulic oil (ASTM coblos)','Level oil engine']];
+const A=['g2','fs','ac','ai','br','eo','hf'],B=['fs','eo'],C=['g2','fs','ac','ai','ho','eo','hf'];
+const SV={'COMMISSIONING (0 HM)':[],'PS 50 HM':['eo','gr'],'PS 500 HM':['g3','fs','eo','gr']};
+[[1000,A],[1500,B],[2000,C],[2500,B],[3000,A],[3500,B],[4000,C.concat(['rw','vb','il','ss'])]].forEach(([h,k])=>SV['PS '+h+' HM']=k.concat(['gr']));
+const S={},NT={},$=s=>document.querySelector(s);
+const sel=$('#svc');Object.keys(SV).forEach(k=>sel.add(new Option(k)));
+const cam='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+let plan=[],cur=[];
+
+function mkPlan(){
+  const ch=r=>{const o=[];for(let i=0;i<r.length;i+=4)o.push(r.slice(i,i+4));return o},j=SV[sel.value].flatMap(k=>ch(R[k])),ins=COM.slice(1);ins.splice(Math.floor(ins.length/2),0,R.sf);
+  plan=[{h:'Tampak unit',rows:[COM[0]]}];if(j.length)plan.push({h:'Pekerjaan service',rows:j});
+  plan.push({h:'Inspeksi unit',rows:ins});
+  cur=[];let n=0;
+  plan.forEach(s=>s.rows.forEach(r=>r.forEach(t=>cur.push({id:s.h+'|'+t,n:++n,t}))));
+}
+function render(){
+  mkPlan();const out=$('#out');out.innerHTML='';let i=0;
+  plan.forEach(s=>{
+    const h=document.createElement('h3');h.textContent=s.h;out.appendChild(h);
+    const g=document.createElement('div');g.className='grid';out.appendChild(g);
+    s.rows.forEach(r=>r.forEach(()=>{
+      const it=cur[i++],d=document.createElement('div');d.className='item';d.dataset.id=it.id;
+      d.innerHTML='<div class="tile" role="button" tabindex="0" aria-label="Tambah foto '+it.t+'"><span class="pl">+</span></div><div class="cap"><b>'+it.n+'</b> '+it.t+'</div><input type="text" class="nt" placeholder="Catatan: rusak / bocor?" aria-label="Catatan '+it.t+'">';
+      g.appendChild(d);
+      const nt=d.querySelector('.nt');nt.value=NT[it.id]||'';nt.oninput=()=>NT[it.id]=nt.value;
+      d.querySelector('.tile').onclick=()=>openSheet(d,it);d.addEventListener('change',async e=>{if(e.target.type!=='file')return;
+        const f=e.target.files[0];e.target.value='';if(!f)return;
+        try{addPhoto(it,await shrink(f));paint(d,it)}catch(_){say('Foto tidak bisa dibaca, coba ambil ulang.')}
+      });
+      paint(d,it);
+    }));
+  });
+  count();
+}
+function shrink(file){return new Promise((ok,no)=>{
+  const r=new FileReader();r.onerror=no;
+  r.onload=()=>{const im=new Image();im.onerror=no;
+    im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok({url:c.toDataURL('image/jpeg',.72),w,h})};
+    im.src=r.result};
+  r.readAsDataURL(file)})}
+function addPhoto(it,p){const a=S[it.id]=S[it.id]||[];if(a.length<3)a.push(p)}
+function paint(d,it){
+  const t=d.querySelector('.tile'),a=S[it.id]||[];
+  t.querySelectorAll('.ph,.cn,.pl2').forEach(e=>e.remove());
+  if(a.length){
+    const g=document.createElement('div');g.className='ph p'+a.length;
+    a.forEach((p,i)=>{
+      const w=document.createElement('div'),im=new Image(),x=document.createElement('button');
+      w.className='pw';im.src=p.url;im.alt='Foto '+(i+1)+' '+it.t;
+      x.type='button';x.className='x';x.textContent='\u00d7';x.setAttribute('aria-label','Hapus foto '+(i+1)+' '+it.t);
+      x.onclick=e=>{e.preventDefault();e.stopPropagation();a.splice(i,1);if(!a.length)delete S[it.id];paint(d,it)};
+      w.appendChild(im);w.appendChild(x);g.appendChild(w);
+    });
+    t.appendChild(g);
+    const c=document.createElement('span');c.className='cn';c.textContent=a.length+'/3';t.appendChild(c);
+    if(a.length<3){const b=document.createElement('span');b.className='pl2';b.textContent='+';t.appendChild(b)}
+  }
+  d.classList.toggle('done',a.length>0);count();
+}
+function count(){
+  const k=cur.filter(c=>S[c.id]).length;
+  $('#cnt').textContent=k+' dari '+cur.length+' foto';
+  $('#pg').style.width=(cur.length?k/cur.length*100:0)+'%';upBtn();
+}
+function say(m){$('#msg').textContent=m}
+const items=()=>document.querySelectorAll('.item');
+$('#t1').onclick=()=>{items().forEach(i=>i.classList.remove('hide'));$('#t1').classList.add('on');$('#t2').classList.remove('on')};
+$('#t2').onclick=()=>{items().forEach(i=>i.classList.add('hide'));$('#t2').classList.add('on');$('#t1').classList.remove('on')};
+sel.onchange=()=>{$('#t1').click();render()};
+
+function place(wb,sh,arr,col,row,W,H){
+  const n=arr.length;if(!n)return;
+  const bx=n===1?[[0,0,W,H]]:n===2?[[0,0,W/2,H],[W/2,0,W/2,H]]:[[0,0,W/2,H/2],[W/2,0,W/2,H/2],[W/4,H/2,W/2,H/2]];
+  arr.forEach((p,i)=>{
+    const [x,y,bw,bh]=bx[i],f=Math.min((bw-8)/p.w,(bh-8)/p.h),w=p.w*f,h=p.h*f,im=wb.addImage({base64:p.url.split(',')[1],extension:'jpeg'});
+    sh.addImage(im,{tl:{nativeCol:col,nativeColOff:Math.round((x+(bw-w)/2)*9525),nativeRow:row,nativeRowOff:Math.round((y+(bh-h)/2)*9525)},ext:{width:w,height:h},editAs:'oneCell'});
+  });
+}
+async function build(){
+  const F='Arial',wb=new ExcelJS.Workbook(),
+    ws=wb.addWorksheet('Maintenance Information',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  ws.columns=[1,2,3,4].map(()=>({width:40}));
+  const bd={style:'thin',color:{argb:'FF999999'}},box={top:bd,left:bd,bottom:bd,right:bd};
+  const put=(a,v,b)=>{const c=ws.getCell(a);c.value=v;c.font={name:F,size:11,bold:!!b};c.border=box;c.alignment={vertical:'middle',wrapText:true}};
+  ws.mergeCells('A1:D1');ws.getCell('A1').value='Maintenance Information';ws.getCell('A1').font={name:F,size:16,bold:true};
+  ws.mergeCells('A2:D2');ws.getCell('A2').value='PERIODICAL SERVICE & INSPECTION : '+sel.value;ws.getCell('A2').font={name:F,size:12,bold:true};
+  put('A4','Model',1);put('B4',$('#model').value);put('C4','Customer',1);put('D4',$('#cust').value);
+  put('A5','Serial Number',1);put('B5',$('#serial').value);put('C5','Hour Meter',1);put('D5',$('#hm').value);
+  const W=285,H=213;let r=7,n=0;
+  for(const s of plan){
+    ws.mergeCells(r,1,r,4);const sc=ws.getCell(r,1);sc.value=s.h.toUpperCase();sc.font={name:F,size:12,bold:true,color:{argb:'FFFFFFFF'}};
+    sc.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0D4A82'}};ws.getRow(r).height=22;r++;
+    for(const row of s.rows){
+      ws.getRow(r).height=34;ws.getRow(r+1).height=160;ws.getRow(r+2).height=42;
+      row.forEach((t,k)=>{
+        n++;const id=s.h+'|'+t,cc=ws.getCell(r,k+1);
+        cc.value=n+'. '+t.toUpperCase();cc.font={name:F,size:9,bold:true};cc.border=box;
+        cc.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE8EDF2'}};cc.alignment={vertical:'middle',wrapText:true};
+        ws.getCell(r+1,k+1).border=box;const nc=ws.getCell(r+2,k+1);nc.value=NT[id]?'Catatan: '+NT[id]:'Catatan:';nc.font={name:F,size:9,italic:true};nc.border=box;nc.alignment={vertical:'top',wrapText:true};
+        place(wb,ws,S[id]||[],k,r,W,H);
+      });
+      r+=3;
+    }
+    r++;
+  }
+  const rp=cur.filter(c=>RP[c.id]);
+  if(rp.length){
+    const rs=wb.addWorksheet('Repair Recommendation',{views:[{showGridLines:false}],pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    rs.columns=[{width:44},{width:58}];
+    rs.mergeCells('A1:B1');rs.getCell('A1').value='Repair Recommendation Sheet';rs.getCell('A1').font={name:F,size:16,bold:true};
+    rs.getCell('A2').value='MODEL : '+$('#model').value;rs.getCell('B2').value='Serial No : '+$('#serial').value;
+    rs.getCell('A2').font={name:F,size:11,bold:true};rs.getCell('B2').font={name:F,size:11,bold:true};
+    let q=4;
+    rp.forEach((c,i)=>{
+      const v=RP[c.id],L=['Check Sheet Item No. : '+c.n+'  ('+c.t+')','Problem : '+(v.prob||''),'Consequences : '+(v.cons||''),'Recommendation : '+(v.rec||''),'Part : '+(v.pn||'')+'  /  '+(v.pno||'')];
+      rs.mergeCells(q,1,q+4,1);rs.getCell(q,1).border=box;
+      L.forEach((l,j)=>{rs.getRow(q+j).height=44;const x=rs.getCell(q+j,2);x.value=l;x.font={name:F,size:10};x.border=box;x.alignment={vertical:'top',wrapText:true}});
+      place(wb,rs,S[c.id]||[],0,q-1,313,293);
+      q+=6;if((i+1)%4===0)rs.getRow(q-1).addPageBreak();
+    });
+
+  }
+  return wb.xlsx.writeBuffer();
+}
+
+const RP={};let pick=new Set(),stp=1,DR={};
+const FLD=[['prob','Problem',1],['cons','Consequences',1],['rec','Recommendation',1],['pn','Part name'],['pno','Part number']];
+document.body.insertAdjacentHTML('beforeend','<div id="rep" hidden><div class="rh"><b id="rt"></b><button type="button" id="rx" class="gh">Tutup</button></div><div id="rb"></div><div class="rf"><button type="button" id="rk" class="gh">Kembali</button><button type="button" id="rn">Next</button></div></div>');
+const rep=$('#rep'),rb=$('#rb');
+function upBtn(){auto();const k=cur.filter(c=>RP[c.id]).length;$('#rr').textContent=k?'Req Repair ('+k+')':'Req Repair'}
+function nx(){$('#rn').textContent='Next ('+pick.size+')';$('#rn').disabled=!pick.size}
+function repDraw(){
+  rb.innerHTML='';
+  if(stp===1){
+    $('#rt').textContent='Pilih komponen yang rusak';$('#rk').hidden=true;
+    const g=document.createElement('div');g.className='grid';rb.appendChild(g);
+    cur.forEach(c=>{
+      const d=document.createElement('div'),p=(S[c.id]||[])[0];d.className='item pk'+(pick.has(c.id)?' on':'');
+      d.innerHTML='<div class="tile">'+(p?'<img alt="" src="'+p.url+'">':'<span>Belum ada foto</span>')+'</div><div class="cap"><b>'+c.n+'</b> '+c.t+'</div>';
+      d.onclick=()=>{pick.has(c.id)?pick.delete(c.id):pick.add(c.id);d.classList.toggle('on');nx()};
+      g.appendChild(d);
+    });
+    nx();
+  }else{
+    $('#rt').textContent='Isi detail repair';$('#rk').hidden=false;$('#rn').textContent='Simpan';$('#rn').disabled=false;
+    cur.filter(c=>pick.has(c.id)).forEach(c=>{
+      const d=DR[c.id]=DR[c.id]||Object.assign({},RP[c.id]),card=document.createElement('div');card.className='rc';
+      card.innerHTML='<h4>'+c.n+'. '+c.t+'</h4>'+(S[c.id]?'<img class="th" alt="" src="'+S[c.id][0].url+'">':'')+FLD.map(f=>'<label>'+f[1]+(f[2]?'<textarea data-k="'+f[0]+'"></textarea>':'<input type="text" data-k="'+f[0]+'">')+'</label>').join('');
+      card.querySelectorAll('[data-k]').forEach(el=>{el.value=d[el.dataset.k]||'';el.oninput=()=>d[el.dataset.k]=el.value});
+      rb.appendChild(card);
+    });
+  }
+}
+$('#rr').onclick=()=>{pick=new Set(cur.filter(c=>RP[c.id]).map(c=>c.id));DR={};stp=1;rep.hidden=false;repDraw();rep.scrollTop=0};
+$('#rx').onclick=()=>{rep.hidden=true};
+$('#rk').onclick=()=>{stp=1;repDraw();rep.scrollTop=0};
+$('#rn').onclick=()=>{
+  if(stp===1){stp=2;repDraw();rep.scrollTop=0;return}
+  cur.forEach(c=>{if(pick.has(c.id))RP[c.id]=DR[c.id]||RP[c.id]||{};else delete RP[c.id]});
+  upBtn();rep.hidden=true;say(cur.filter(c=>RP[c.id]).length+' temuan repair tersimpan, ikut masuk Excel saat download.');
+};
+
+let ready=false,tm=0,cf=0;
+const fld=['model','serial','cust','hm'];
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('pir-draf',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function dbx(m,v){const db=await idb();return new Promise((ok,no)=>{const t=db.transaction('d',m==='get'?'readonly':'readwrite'),s=t.objectStore('d'),q=m==='get'?s.get('draft'):m==='put'?s.put(v,'draft'):s.delete('draft');t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})}
+function snap(){const f={svc:sel.value};fld.forEach(k=>f[k]=$('#'+k).value);return{t:Date.now(),f,S,NT,RP}}
+const hhmm=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+async function saveDraft(manual){try{await dbx('put',snap());if(manual)say('Draf tersimpan '+hhmm()+'. Aman kalau aplikasi ditutup.')}catch(e){say('Draf gagal disimpan di HP ini. Download Excel dulu supaya aman.')}}
+function auto(){if(!ready)return;clearTimeout(tm);tm=setTimeout(()=>saveDraft(false),800)}
+document.addEventListener('input',auto);
+$('#sd').onclick=()=>saveDraft(true);
+$('#nw').onclick=async e=>{
+  const b=e.currentTarget;
+  if(!cf){cf=setTimeout(()=>{cf=0;b.textContent='Mulai baru'},4000);b.textContent='Yakin? Tap lagi';return}
+  clearTimeout(cf);cf=0;b.textContent='Mulai baru';
+  [S,NT,RP].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
+  fld.forEach(k=>$('#'+k).value='');sel.selectedIndex=0;
+  try{await dbx('del')}catch(_){}
+  render();say('Draf dihapus. Mulai laporan baru.');
+};
+(async()=>{
+  try{
+    const d=await dbx('get');
+    if(d&&(Object.keys(d.S||{}).length||Object.keys(d.RP||{}).length||Object.values(d.NT||{}).some(x=>x)||fld.some(k=>d.f[k]))){
+      Object.entries(d.S||{}).forEach(([k,v])=>{S[k]=Array.isArray(v)?v:[v]});Object.assign(NT,d.NT||{});Object.assign(RP,d.RP||{});
+      fld.forEach(k=>$('#'+k).value=d.f[k]||'');
+      if([...sel.options].some(o=>o.value===d.f.svc))sel.value=d.f.svc;
+      render();
+      say('Draf dipulihkan (disimpan '+new Date(d.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Lanjut dari terakhir.');
+    }
+  }catch(e){}
+  ready=true;
+})();
+
+let tgt=null;
+document.body.insertAdjacentHTML('beforeend','<input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" hidden><div id="sh" hidden><div class="sb"><b id="sht"></b><button type="button" id="sc">Kamera</button><button type="button" id="sg">Album / File</button><button type="button" id="sx" class="gh">Batal</button></div></div>');
+function openSheet(d,it){if((S[it.id]||[]).length>=3){say('Maksimal 3 foto per kolom. Hapus salah satu dulu kalau mau ganti.');return}tgt={d,it};$('#sht').textContent=it.n+'. '+it.t;$('#sh').hidden=false}
+async function got(e){const f=e.target.files[0];e.target.value='';if(!f||!tgt)return;const {d,it}=tgt;try{addPhoto(it,await shrink(f));paint(d,it)}catch(_){say('Foto tidak bisa dibaca, coba ambil ulang.')}}
+$('#fc').onchange=got;$('#fg').onchange=got;
+document.body.insertAdjacentHTML('beforeend','<div id="cm" hidden><video id="cv" playsinline autoplay muted></video><div class="cr"><button type="button" id="cx" class="gh">Batal</button><button type="button" id="ck">Ambil foto</button></div></div>');
+let ms=null;
+function stopCam(){if(ms){ms.getTracks().forEach(t=>t.stop());ms=null}$('#cm').hidden=true}
+async function openCam(){
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    ms=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+    const v=$('#cv');v.srcObject=ms;$('#cm').hidden=false;await v.play().catch(()=>{});
+  }catch(e){stopCam();$('#fc').click()}
+}
+$('#ck').onclick=()=>{
+  const v=$('#cv');if(!v.videoWidth||!tgt)return;
+  const s=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*s),h=Math.round(v.videoHeight*s),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);
+  const {d,it}=tgt;addPhoto(it,{url:c.toDataURL('image/jpeg',.72),w,h});stopCam();paint(d,it);
+};
+$('#cx').onclick=stopCam;
+$('#sc').onclick=()=>{$('#sh').hidden=true;openCam()};
+$('#sg').onclick=()=>{$('#sh').hidden=true;$('#fg').click()};
+$('#sx').onclick=()=>{$('#sh').hidden=true};
+$('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').hidden=true};
+
+$('#dl').onclick=async()=>{
+  const b=$('#dl');
+  if(!cur.some(c=>S[c.id])){say('Belum ada foto. Ambil minimal satu foto dulu.');return}
+  b.disabled=true;say('Menyusun file Excel…');
+  try{
+    const buf=await build();
+    const nm=([$('#cust').value,$('#serial').value,sel.value].filter(x=>x&&x.trim()).join('_')||'unit').replace(/[^\w-]+/g,'_');
+    const bl=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='PIR_'+nm+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+    say('File Excel siap disimpan.');
+  }catch(e){say(e&&e.code==='declined'?'Download dibatalkan.':'Gagal membuat file. Coba lagi.')}
+  b.disabled=false;
+};
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+PIR FOTO KE EXCEL - paket aplikasi (PWA)
+
+ISI: index.html, exceljs.min.js, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
+
+CARA PAKAI (install di HP, tanpa Play Store)
+1. Upload semua file ke hosting HTTPS (Netlify Drop, Vercel, atau GitHub Pages - gratis).
+2. Buka alamatnya di Chrome HP, lalu menu titik tiga > "Instal aplikasi" / "Tambahkan ke layar utama".
+3. Setelah terbuka sekali, aplikasi jalan tanpa internet.
+
+CARA KE PLAY STORE
+1. Hosting dulu seperti di atas.
+2. Buka pwabuilder.com, masukkan alamat hosting, pilih Android lalu unduh paketnya (AAB/APK).
+3. Buat akun Google Play Console (biaya sekali bayar), unggah AAB, isi kebijakan privasi, ikon, tangkapan layar, deskripsi.
+4. Akun baru bisa kena syarat uji coba tertutup dulu, cek aturan terbaru di Play Console.
