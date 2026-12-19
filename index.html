@@ -110,13 +110,15 @@ input[type=text],select,.rc textarea,.nt{background:#15181c;border:1px solid #3d
 .pw .x{width:26px;height:26px;font-size:16px;top:3px;right:3px}
 .cn{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:2px 8px;border-radius:10px;z-index:2}
 .pl2{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#ffd84d,#f2b100);color:#1a1400;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 3px 0 #a87a00}
+#okb{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:#1f7a4d;color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}
+#okb[hidden]{display:none}
 </style>
 </head>
 <body>
 <header>
   <div class="row">
     <div><h1>PIR Foto ke Excel</h1><div class="cnt" id="cnt">0 foto</div></div>
-    <button id="dl">Download Excel</button>
+    <button id="dl">Kirim</button>
   </div>
   <div class="bar"><i id="pg"></i></div>
 </header>
@@ -360,20 +362,41 @@ $('#sg').onclick=()=>{$('#sh').hidden=true;$('#fg').click()};
 $('#sx').onclick=()=>{$('#sh').hidden=true};
 $('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').hidden=true};
 
+const MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function saveFile(name,blob){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+function toast(m){
+  let t=$('#okb');
+  if(!t){document.body.insertAdjacentHTML('beforeend','<div id="okb" role="status" hidden></div>');t=$('#okb')}
+  t.textContent='\u2713 '+m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},6000);
+}
 $('#dl').onclick=async()=>{
   const b=$('#dl');
   if(!cur.some(c=>S[c.id])){say('Belum ada foto. Ambil minimal satu foto dulu.');return}
-  b.disabled=true;say('Menyusun file Excel…');
+  b.disabled=true;say('Menyusun file Excel\u2026');
   try{
     const buf=await build();
-    const nm=([$('#cust').value,$('#serial').value,sel.value].filter(x=>x&&x.trim()).join('_')||'unit').replace(/[^\w-]+/g,'_');
-    const bl=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='PIR_'+nm+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
-    say('File Excel siap disimpan.');
-  }catch(e){say(e&&e.code==='declined'?'Download dibatalkan.':'Gagal membuat file. Coba lagi.')}
+    const nm=([$('#cust').value,$('#serial').value,sel.value].filter(x=>x&&x.trim()).join('_')||'unit').replace(/[^\w-]+/g,'_'),name='PIR_'+nm+'.xlsx',bl=new Blob([buf],{type:MIME});
+    let sent=false;
+    try{
+      const f=new File([bl],name,{type:MIME});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        await navigator.share({files:[f],title:name,text:'PIR '+sel.value+' | '+($('#cust').value||'-')+' | SN '+($('#serial').value||'-')+' | HM '+($('#hm').value||'-')});
+        sent=true;
+      }
+    }catch(e){if(e&&e.name==='AbortError'){say('Pengiriman dibatalkan.');b.disabled=false;return}}
+    if(sent){toast('Berhasil dikirim');say('Laporan sudah dikirim lewat menu bagikan.')}
+    else{await saveFile(name,bl);say('Menu kirim tidak tersedia, file disimpan di HP. Kirim manual lewat WhatsApp.')}
+  }catch(e){say(e&&e.code==='declined'?'Dibatalkan.':'Gagal membuat atau mengirim file. Coba lagi.')}
   b.disabled=false;
 };
 render();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',async()=>{if(!had||rl)return;rl=true;try{await saveDraft(false)}catch(_){}location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{}));
+}
 </script>
 </body>
 </html>
